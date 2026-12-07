@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
+<script>try{if(/Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|Line\/|LinkedInApp|Twitter|; wv\)/i.test(navigator.userAgent||""))document.documentElement.className+=" kg-inapp";}catch(e){}</script>
 <title>Keshav — Portfolio</title>
 <meta name="description" content="Keshav's personal website: about, skills, projects and contact."/>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Fraunces:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
@@ -128,6 +129,9 @@ footer{text-align:center;padding:36px 0;color:var(--mute);font-size:13px}
 @keyframes kn-lock{0%{transform:translateY(-5px)}100%{transform:translateY(0)}}
 @keyframes kn-shake{20%{transform:translateX(-5px) rotate(-6deg)}40%{transform:translateX(5px) rotate(6deg)}60%{transform:translateX(-3px) rotate(-3deg)}80%{transform:translateX(3px) rotate(3deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){#kn::before,#kn::after,#kn-ic,#kn-ic .ring,#kn-ic svg,#kn-ic .shackle,#kn-badge i{animation:none}#kn .w>span,.fu{transition:none}}
+/* ═══ IN-APP BROWSER: strict block, page stays blank ═══ */
+html.kg-inapp,html.kg-inapp body{min-height:100vh;background:var(--bg)}
+html.kg-inapp body>*:not(script){display:none!important}
 </style>
 </head>
 <body>
@@ -249,7 +253,7 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){
 })},{threshold:.15});
 document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
 
-/* ═══ GOOGLE SIGN-IN GATE (same client ID + same Google Form as original) ═══ */
+/* ═══ GOOGLE SIGN-IN GATE ═══ */
 (function(){
   /* Public Client ID (safe in a web page). Never put the client secret here. */
   var GOOGLE_CLIENT_ID='92228562380-i1kv2gdg4hkfjcsccjqsj7r144lga6rk.apps.googleusercontent.com';
@@ -258,58 +262,93 @@ document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
   var KEY='keshav_gate_passed';
 
   var gate=document.getElementById('kg'), body=document.getElementById('kg-body');
-  var card=document.getElementById('kg-card');
-  try{ if(sessionStorage.getItem(KEY)){ showNoPage(sessionStorage.getItem(KEY+'_n')||'',sessionStorage.getItem(KEY+'_e')||''); return; } }catch(e){}
-  document.body.style.overflow='hidden';
+  var kn=document.getElementById('kn');
+  var bodyHTML=body.innerHTML;           /* original Google button markup, restored on every re-sign-in */
+  var inApp=false, ua=navigator.userAgent||'';
+  var inited=false, timer=null, lastFinish=0;
 
-  function submitToGoogleForm(name,email){
-    var f=document.createElement('iframe'); f.name='_gf_'+Date.now(); f.style.cssText='display:none;position:fixed;left:-9999px';
-    document.body.appendChild(f);
-    var form=document.createElement('form'); form.method='POST'; form.action=GOOGLE_FORM_ACTION; form.target=f.name; form.style.display='none';
-    [[FORM_NAME_FIELD,name],[FORM_EMAIL_FIELD,email]].forEach(function(p){
-      var i=document.createElement('input'); i.type='hidden'; i.name=p[0]; i.value=p[1]; form.appendChild(i);
+  /* ── 1. STRICT SUBMIT ──
+     Sign-in is only accepted AFTER the response reached Google Forms.
+     fetch(no-cors) rejects on any network failure, so a rejection = not saved = no access.
+     Hidden-iframe form is a fallback; it must fire "load" within 15s or it counts as failed. */
+  function iframePost(name,email){
+    return new Promise(function(resolve,reject){
+      var f=document.createElement('iframe'); f.name='_gf_'+Date.now()+Math.floor(Math.random()*1e4);
+      f.style.cssText='position:fixed;width:1px;height:1px;left:-9999px;border:0;opacity:0';
+      document.body.appendChild(f);
+      var form=document.createElement('form'); form.method='POST'; form.action=GOOGLE_FORM_ACTION; form.target=f.name; form.style.display='none';
+      [[FORM_NAME_FIELD,name],[FORM_EMAIL_FIELD,email]].forEach(function(p){
+        var i=document.createElement('input'); i.type='hidden'; i.name=p[0]; i.value=p[1]; form.appendChild(i);
+      });
+      document.body.appendChild(form);
+      var done=false;
+      function end(ok){ if(done) return; done=true; ok?resolve(true):reject(new Error('timeout')); setTimeout(function(){ form.remove(); f.remove(); },1500); }
+      f.addEventListener('load',function(){ end(true); });
+      setTimeout(function(){ end(false); },15000);
+      form.submit();
     });
-    document.body.appendChild(form); form.submit();
-    setTimeout(function(){form.remove();f.remove()},5000);
   }
+  function postForm(name,email){
+    if(!window.fetch) return iframePost(name,email);
+    var data=new URLSearchParams(); data.append(FORM_NAME_FIELD,name); data.append(FORM_EMAIL_FIELD,email);
+    var ctl=window.AbortController?new AbortController():null, to=null;
+    if(ctl) to=setTimeout(function(){ ctl.abort(); },15000);
+    return fetch(GOOGLE_FORM_ACTION,{method:'POST',mode:'no-cors',keepalive:true,signal:ctl?ctl.signal:undefined,
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},body:data.toString()})
+      .then(function(){ clearTimeout(to); return true; })
+      .catch(function(){ clearTimeout(to); return iframePost(name,email); });
+  }
+
+  /* ── 2. SCREENS ── */
   function showNoPage(name,email){
-    var n=document.getElementById('kn'), first=(name||'').split(' ')[0];
+    var first=(name||'').split(' ')[0];
     document.getElementById('kn-hi').textContent=first?('Hey '+first):'Hey there';
     document.getElementById('kn-who').textContent=email?('Signed in as '+email):'';
-    document.getElementById('kn-again').onclick=function(){
-      try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(KEY+'_n');sessionStorage.removeItem(KEY+'_e');}catch(e){}
-      try{ if(window.google&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
-      location.reload();
-    };
+    document.getElementById('kn-again').onclick=resign;
     document.body.style.overflow='hidden';
-    n.classList.add('show');
-    requestAnimationFrame(function(){requestAnimationFrame(function(){n.classList.add('in');});});
-    setTimeout(function(){ if(gate&&gate.parentNode) gate.remove(); },800);
+    kn.classList.add('show');
+    requestAnimationFrame(function(){requestAnimationFrame(function(){kn.classList.add('in');});});
+    setTimeout(function(){ if(kn.classList.contains('in')) gate.style.display='none'; },800);
+  }
+  /* Same session, no reload: clear the session, bring the gate back, sign in again → a NEW response is sent */
+  function resign(){
+    try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(KEY+'_n');sessionStorage.removeItem(KEY+'_e');}catch(e){}
+    try{ if(window.google&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
+    kn.classList.remove('in','show');
+    resetGate();
+  }
+  function resetGate(){
+    body.innerHTML=bodyHTML;
+    gate.style.display='flex';
+    document.body.style.overflow='hidden';
+    startGoogle();
   }
   function finish(name,email){
-    submitToGoogleForm(name,email);
-    try{sessionStorage.setItem(KEY,'1');sessionStorage.setItem(KEY+'_n',name||'');sessionStorage.setItem(KEY+'_e',email||'');}catch(e){}
-    showNoPage(name,email);
+    var now=Date.now(); if(now-lastFinish<1500) return; lastFinish=now;   /* ignore accidental double callback */
+    body.innerHTML='<div id="kg-msg">Signing you in\u2026</div>';
+    postForm(name||'',email||'').then(function(){
+      /* response saved -> only now is the sign-in accepted */
+      try{sessionStorage.setItem(KEY,'1');sessionStorage.setItem(KEY+'_n',name||'');sessionStorage.setItem(KEY+'_e',email||'');}catch(e){}
+      showNoPage(name,email);
+    }).catch(function(){
+      showManual('Sign-in could not be completed because your response was not saved. Check your internet and try again.');
+    });
   }
   function handleCredential(r){
+    var p;
     try{
       var b=r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
-      var p=JSON.parse(decodeURIComponent(atob(b).split('').map(function(c){return '%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)}).join('')));
-      finish(p.name||p.given_name||'Friend',p.email||'');
-    }catch(e){showManual('Sign-in failed. Please try again.');}
+      p=JSON.parse(decodeURIComponent(atob(b).split('').map(function(c){return '%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)}).join('')));
+    }catch(e){ showManual('Sign-in failed. Please try again.'); return; }
+    finish(p.name||p.given_name||'Friend',p.email||'');
   }
   function failed(){
     showManual(inApp?'Google sign-in is not working inside this app. Please open this page in Chrome / Safari.':'Google sign-in could not load. Please try again.');
   }
-  var inApp=false, ua=navigator.userAgent||'';
-  var lbl=document.getElementById('kg-lbl'), fake=document.getElementById('kg-fake'), ready=false;
-  fake.addEventListener('click',function(){ if(!ready) lbl.textContent='Loading Google…'; });
-  if(GOOGLE_CLIENT_ID.indexOf('PASTE_YOUR')===0){ body.innerHTML='<div id="kg-msg">Client ID not added yet. Open index.html and paste your new Google Client ID in <b>GOOGLE_CLIENT_ID</b>.</div>'; return; }
-  /* Simple one-button fallback (name + email) — works in every browser */
   function showManual(msg){
     body.innerHTML='<div id="kg-msg"></div><button class="go" id="kg-retry" type="button">Try again</button>'+(inApp?'<button class="go" id="kg-ext" type="button" style="margin-top:10px;background:transparent;color:var(--ink);border:1.5px solid var(--ink)">Open in browser</button>':'');
     document.getElementById('kg-msg').textContent=msg;
-    document.getElementById('kg-retry').addEventListener('click',function(){location.reload();});
+    document.getElementById('kg-retry').addEventListener('click',resetGate);
     var ext=document.getElementById('kg-ext');
     if(ext) ext.addEventListener('click',function(){
       if(!openExternal()) document.getElementById('kg-msg').textContent='Tap the \u2022\u2022\u2022 or share icon at the top right, then choose "Open in browser" / "Open in Safari", and sign in there.';
@@ -329,32 +368,54 @@ document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
     }
     return false;
   }
-  /* Instagram / Facebook / TikTok etc. in-app browsers block Google sign-in */
+
+  /* ── 3. GOOGLE BUTTON (can be started any number of times) ── */
+  function startGoogle(){
+    if(timer) clearInterval(timer);
+    var lbl=document.getElementById('kg-lbl'), fake=document.getElementById('kg-fake'), ready=false, tries=0;
+    if(!lbl||!fake) return;
+    fake.addEventListener('click',function(){ if(!ready) lbl.textContent='Loading Google\u2026'; });
+    if(inApp){
+      setTimeout(function(){
+        if(document.getElementById('kg-real') && !ready) showManual('Please open this page in your browser (Chrome / Safari) to sign in.');
+      },5000);
+    }
+    timer=setInterval(function(){
+      tries++;
+      var real=document.getElementById('kg-real');
+      if(!real){ clearInterval(timer); return; }
+      if(window.google&&google.accounts&&google.accounts.id){
+        clearInterval(timer); ready=true; lbl.textContent='Continue with Google';
+        if(!inited){
+          google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredential,auto_select:false,cancel_on_tap_outside:false});
+          inited=true;
+        }
+        var w=Math.min(400,document.getElementById('kg-btn').offsetWidth||280);
+        google.accounts.id.renderButton(real,{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',width:w});
+      }else if(tries>=40){ clearInterval(timer); failed(); }
+    },300);
+  }
+
+  /* ── 4. START ── */
+  /* STRICT RULE: inside Instagram / Facebook / etc. the page never opens.
+     It only tries to jump straight to Chrome / Safari; if that is blocked the page stays blank. */
   if(/Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|Line\/|LinkedInApp|Twitter|; wv\)/i.test(ua)){
     inApp=true;
-    /* In-app browser: user ke bina click kiye seedha Chrome/Safari me kholne ki koshish (sirf 1 baar, loop se bachne ke liye) */
+    if(document.documentElement.className.indexOf('kg-inapp')<0) document.documentElement.className+=' kg-inapp';
+    document.body.style.overflow='hidden';
     var tried=false; try{ tried=sessionStorage.getItem('kg_ext_tried')==='1'; }catch(e){}
-    if(!tried){
-      try{ sessionStorage.setItem('kg_ext_tried','1'); }catch(e){}
-      openExternal();
-    }
-    /* Agar auto-open na chale to 5 sec baad page par hi 'Open in browser' button dikhao */
-    setTimeout(function(){
-      if(document.getElementById('kg-real') && !ready){
-        showManual('Please open this page in your browser (Chrome / Safari) to sign in.');
-      }
-    },5000);
+    if(!tried){ try{ sessionStorage.setItem('kg_ext_tried','1'); }catch(e){} openExternal(); }
+    /* tap anywhere = try again (invisible, no UI) */
+    document.addEventListener('click',function(){ openExternal(); });
+    document.addEventListener('touchend',function(){ openExternal(); });
+    return;
   }
-  var tries=0, t=setInterval(function(){
-    tries++;
-    if(!document.getElementById('kg-real')){ clearInterval(t); return; }
-    if(window.google&&google.accounts&&google.accounts.id){
-      clearInterval(t); ready=true; lbl.textContent='Continue with Google';
-      google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredential,auto_select:false,cancel_on_tap_outside:false});
-      var w=Math.min(400,document.getElementById('kg-btn').offsetWidth||280);
-      google.accounts.id.renderButton(document.getElementById('kg-real'),{type:'standard',theme:'outline',size:'large',text:'continue_with',shape:'pill',width:w});
-    }else if(tries>=40){clearInterval(t);failed();}
-  },300);
+  if(GOOGLE_CLIENT_ID.indexOf('PASTE_YOUR')===0){ body.innerHTML='<div id="kg-msg">Client ID not added yet. Open index.html and paste your new Google Client ID in <b>GOOGLE_CLIENT_ID</b>.</div>'; return; }
+  try{
+    if(sessionStorage.getItem(KEY)){ showNoPage(sessionStorage.getItem(KEY+'_n')||'',sessionStorage.getItem(KEY+'_e')||''); return; }
+  }catch(e){}
+  document.body.style.overflow='hidden';
+  startGoogle();
 })();
 </script>
 </body>
