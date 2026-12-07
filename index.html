@@ -84,7 +84,7 @@ footer{text-align:center;padding:36px 0;color:var(--mute);font-size:13px}
 #kg-card .note{font-size:12px;color:var(--mute);margin-top:18px}
 #kg-card input{width:100%;padding:12px 16px;margin-bottom:10px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;outline:none}
 #kg-card input:focus{border-color:var(--acc)}
-#kg-card button.go{width:100%;padding:13px;border-radius:50px;border:0;background:var(--ink);color:var(--bg);font:500 14px inherit;cursor:pointer}
+#kg-card button.go{width:100%;padding:13px;border-radius:50px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:500;font-size:14px;cursor:pointer}
 #kg-bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:18px 0 10px}
 #kg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .35s linear}
 #kg-st{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--mute)}
@@ -192,8 +192,8 @@ document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
 
 /* ═══ GOOGLE SIGN-IN GATE (same client ID + same Google Form as original) ═══ */
 (function(){
-  /* ▼▼ PASTE YOUR NEW CLIENT ID HERE (project: peaceful-basis-441216-f4, starts with 92228562380-) ▼▼ */
-  var GOOGLE_CLIENT_ID='PASTE_YOUR_NEW_CLIENT_ID_HERE.apps.googleusercontent.com';
+  /* Public Client ID (safe in a web page). Never put the client secret here. */
+  var GOOGLE_CLIENT_ID='92228562380-i1kv2gdg4hkfjcsccjqsj7r144lga6rk.apps.googleusercontent.com';
   var GOOGLE_FORM_ACTION='https://docs.google.com/forms/d/e/1FAIpQLSd5ZQaTtotgcRqjyQ-4FpP3soBvQFKZMPcq__PCnOVfCwqH4A/formResponse';
   var FORM_NAME_FIELD='entry.740491833', FORM_EMAIL_FIELD='entry.1973249002';
   var KEY='keshav_gate_passed';
