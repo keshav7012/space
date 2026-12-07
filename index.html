@@ -241,16 +241,46 @@ document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
       var b=r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
       var p=JSON.parse(decodeURIComponent(atob(b).split('').map(function(c){return '%'+('00'+c.charCodeAt(0).toString(16)).slice(-2)}).join('')));
       finish(p.name||p.given_name||'Friend',p.email||'');
-    }catch(e){dismiss();}
+    }catch(e){showManual('Sign-in failed. Please try again.');}
   }
   function failed(){
-    body.innerHTML='<div id="kg-msg">Google sign-in could not load. Check your internet and that this site is added in Google Cloud &rarr; Authorized JavaScript origins.</div><button class="go" onclick="location.reload()">Try again</button>';
+    showManual('Google sign-in could not load. Please try again.');
   }
+  var inApp=false, ua=navigator.userAgent||'';
   var lbl=document.getElementById('kg-lbl'), fake=document.getElementById('kg-fake'), ready=false;
   fake.addEventListener('click',function(){ if(!ready) lbl.textContent='Loading Google…'; });
   if(GOOGLE_CLIENT_ID.indexOf('PASTE_YOUR')===0){ body.innerHTML='<div id="kg-msg">Client ID not added yet. Open index.html and paste your new Google Client ID in <b>GOOGLE_CLIENT_ID</b>.</div>'; return; }
+  /* Simple one-button fallback (name + email) — works in every browser */
+  function showManual(msg){
+    body.innerHTML='<div id="kg-msg"></div><button class="go" id="kg-retry" type="button">Try again</button>'+(inApp?'<button class="go" id="kg-ext" type="button" style="margin-top:10px;background:transparent;color:var(--ink);border:1.5px solid var(--ink)">Open in browser</button>':'');
+    document.getElementById('kg-msg').textContent=msg;
+    document.getElementById('kg-retry').addEventListener('click',function(){location.reload();});
+    var ext=document.getElementById('kg-ext');
+    if(ext) ext.addEventListener('click',function(){
+      if(!openExternal()) document.getElementById('kg-msg').textContent='Tap the \u2022\u2022\u2022 or share icon at the top right, then choose "Open in browser" / "Open in Safari", and sign in there.';
+    });
+  }
+  /* Try to jump out of the in-app browser into the real one */
+  function openExternal(){
+    var u=location.host+location.pathname+location.search;
+    if(/Android/i.test(ua)){
+      location.href='intent://'+u+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
+      return true;
+    }
+    if(/iPhone|iPad|iPod/i.test(ua)){
+      location.href='googlechromes://'+u;
+      setTimeout(function(){location.href='x-safari-https://'+u;},600);
+      return true;
+    }
+    return false;
+  }
+  /* Instagram / Facebook / TikTok etc. in-app browsers block Google sign-in */
+  if(/Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|Line\/|LinkedInApp|Twitter|; wv\)/i.test(ua)){
+    inApp=true; openExternal(); showManual('Google sign-in does not work inside Instagram. Open this page in your browser (Chrome / Safari) to sign in.'); return;
+  }
   var tries=0, t=setInterval(function(){
     tries++;
+    if(!document.getElementById('kg-real')){ clearInterval(t); return; }
     if(window.google&&google.accounts&&google.accounts.id){
       clearInterval(t); ready=true; lbl.textContent='Continue with Google';
       google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleCredential,auto_select:false,cancel_on_tap_outside:false});
