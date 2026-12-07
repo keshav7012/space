@@ -88,6 +88,46 @@ footer{text-align:center;padding:36px 0;color:var(--mute);font-size:13px}
 #kg-bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:18px 0 10px}
 #kg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .35s linear}
 #kg-st{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--mute)}
+
+/* ═══ NOT FOR YOU PAGE ═══ */
+#kn{position:fixed;inset:0;z-index:100000;display:none;background:var(--bg);overflow-x:hidden;overflow-y:auto;opacity:0;transition:opacity .7s ease}
+#kn.show{display:flex}#kn.in{opacity:1}
+#kn::before,#kn::after{content:"";position:fixed;width:520px;height:520px;border-radius:50%;filter:blur(110px);opacity:.34;pointer-events:none;animation:kn-drift 14s ease-in-out infinite alternate}
+#kn::before{background:var(--acc);top:-180px;right:-140px}
+#kn::after{background:var(--acc2);bottom:-200px;left:-140px;animation-delay:-7s}
+.kn-grid{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;opacity:.55;-webkit-mask-image:radial-gradient(circle at 50% 45%,#000 0,transparent 68%);mask-image:radial-gradient(circle at 50% 45%,#000 0,transparent 68%)}
+.kn-wrap{position:relative;z-index:1;margin:auto;width:min(760px,100%);padding:48px 24px;text-align:center}
+.fu{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+#kn.in .fu{opacity:1;transform:none}
+#kn-badge{display:inline-flex;align-items:center;gap:10px;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--mute);padding:8px 18px;border:1px solid var(--line);border-radius:50px;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(8px);margin-bottom:46px}
+#kn-badge i{width:8px;height:8px;border-radius:50%;background:#ff4d4f;box-shadow:0 0 0 0 rgba(255,77,79,.6);animation:kn-ping 1.8s infinite}
+#kn-ic{position:relative;width:104px;height:104px;margin:0 auto 34px;animation:kn-float 5s ease-in-out infinite}
+#kn-ic .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--acc);opacity:0;animation:kn-ring 3.2s ease-out infinite}
+#kn-ic .ring.r2{animation-delay:1.6s;border-color:var(--acc2)}
+#kn-ic .core{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 26px 50px -16px rgba(255,93,42,.6),inset 0 2px 0 rgba(255,255,255,.35)}
+#kn-ic svg{width:46px;height:46px;animation:kn-shake .6s 2.1s both}
+#kn-ic .shackle{animation:kn-lock 1.1s .9s cubic-bezier(.3,1.4,.5,1) both}
+#kn-hi{font-size:13px;letter-spacing:5px;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+#kn h2{font-size:clamp(54px,14vw,136px);line-height:.98;letter-spacing:-.045em;margin:0 0 26px}
+#kn .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .07em .14em}
+#kn .w>span{display:inline-block;transform:translateY(112%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+#kn.in .w>span{transform:none}
+#kn .w:nth-child(1)>span{transition-delay:.25s}#kn .w:nth-child(2)>span{transition-delay:.4s}#kn .w:nth-child(3)>span{transition-delay:.55s}
+#kn h2 em{font-style:italic;font-weight:400;padding-right:.06em;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+#kn-sub{color:var(--mute);font-size:clamp(16px,2.4vw,19px);max-width:460px;margin:0 auto 26px}
+#kn-who{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--mute);padding:8px 18px;border:1px solid var(--line);border-radius:50px;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(8px)}
+#kn-who:empty{display:none}
+#kn-act{margin-top:28px}
+#kn-again{padding:14px 30px;border-radius:50px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:500 14px 'Space Grotesk',sans-serif;cursor:pointer;transition:.25s}
+#kn-again:hover{background:var(--acc);border-color:var(--acc);color:#fff;transform:translateY(-3px);box-shadow:0 18px 30px -14px rgba(255,93,42,.7)}
+#kn-foot{margin-top:46px;font-size:12px;color:var(--mute);opacity:.8}
+@keyframes kn-drift{to{transform:translate(60px,40px) scale(1.15)}}
+@keyframes kn-float{50%{transform:translateY(-10px)}}
+@keyframes kn-ping{70%{box-shadow:0 0 0 10px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
+@keyframes kn-ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+@keyframes kn-lock{0%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+@keyframes kn-shake{20%{transform:translateX(-5px) rotate(-6deg)}40%{transform:translateX(5px) rotate(6deg)}60%{transform:translateX(-3px) rotate(-3deg)}80%{transform:translateX(3px) rotate(3deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){#kn::before,#kn::after,#kn-ic,#kn-ic .ring,#kn-ic svg,#kn-ic .shackle,#kn-badge i{animation:none}#kn .w>span,.fu{transition:none}}
 </style>
 </head>
 <body>
@@ -108,6 +148,25 @@ footer{text-align:center;padding:36px 0;color:var(--mute);font-size:13px}
         <div id="kg-real"></div>
       </div>
     </div>
+  </div>
+</div>
+
+
+<!-- ═══ NOT FOR YOU PAGE ═══ -->
+<div id="kn" role="alert">
+  <div class="kn-grid"></div>
+  <div class="kn-wrap">
+    <div id="kn-badge" class="fu" style="--d:.05s"><i></i>Access restricted</div>
+    <div id="kn-ic" class="fu" style="--d:.15s">
+      <span class="ring"></span><span class="ring r2"></span>
+      <div class="core"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="11" width="15" height="10" rx="2.6" fill="rgba(255,255,255,.14)"/><path class="shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><circle cx="12" cy="16" r="1.1" fill="#fff" stroke="none"/></svg></div>
+    </div>
+    <div id="kn-hi" class="fu" style="--d:.2s">Hey</div>
+    <h2 class="serif"><span class="w"><span>Not</span></span> <span class="w"><span>for</span></span> <span class="w"><span><em>you.</em></span></span></h2>
+    <p id="kn-sub" class="fu" style="--d:.8s">Thanks for stopping by. This space is private and meant for someone else, so there is nothing for you to see here.</p>
+    <div class="fu" style="--d:.95s"><div id="kn-who"></div></div>
+    <div id="kn-act" class="fu" style="--d:1.1s"><button type="button" id="kn-again">Use a different account</button></div>
+    <div id="kn-foot" class="fu" style="--d:1.25s">&copy; Keshav</div>
   </div>
 </div>
 
@@ -200,7 +259,7 @@ document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
 
   var gate=document.getElementById('kg'), body=document.getElementById('kg-body');
   var card=document.getElementById('kg-card');
-  try{ if(sessionStorage.getItem(KEY)){ gate.remove(); return; } }catch(e){}
+  try{ if(sessionStorage.getItem(KEY)){ showNoPage(sessionStorage.getItem(KEY+'_n')||'',sessionStorage.getItem(KEY+'_e')||''); return; } }catch(e){}
   document.body.style.overflow='hidden';
 
   function submitToGoogleForm(name,email){
@@ -213,28 +272,24 @@ document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
     document.body.appendChild(form); form.submit();
     setTimeout(function(){form.remove();f.remove()},5000);
   }
-  function dismiss(){
-    try{sessionStorage.setItem(KEY,'1')}catch(e){}
-    gate.style.opacity='0'; gate.style.pointerEvents='none';
-    document.body.style.overflow='';
-    setTimeout(function(){gate.remove()},600);
+  function showNoPage(name,email){
+    var n=document.getElementById('kn'), first=(name||'').split(' ')[0];
+    document.getElementById('kn-hi').textContent=first?('Hey '+first):'Hey there';
+    document.getElementById('kn-who').textContent=email?('Signed in as '+email):'';
+    document.getElementById('kn-again').onclick=function(){
+      try{sessionStorage.removeItem(KEY);sessionStorage.removeItem(KEY+'_n');sessionStorage.removeItem(KEY+'_e');}catch(e){}
+      try{ if(window.google&&google.accounts&&google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
+      location.reload();
+    };
+    document.body.style.overflow='hidden';
+    n.classList.add('show');
+    requestAnimationFrame(function(){requestAnimationFrame(function(){n.classList.add('in');});});
+    setTimeout(function(){ if(gate&&gate.parentNode) gate.remove(); },800);
   }
   function finish(name,email){
-    var first=(name||'Friend').split(' ')[0];
     submitToGoogleForm(name,email);
-    try{sessionStorage.setItem(KEY,'1')}catch(e){}
-    body.innerHTML='<div id="kg-bar"><i></i></div><div id="kg-st"></div>';
-    var bar=body.querySelector('#kg-bar i'), st=document.getElementById('kg-st');
-    [[20,'Reading your name…'],[50,'Saving details…'],[80,'Almost there…'],[100,'All set!']].forEach(function(s,i){
-      setTimeout(function(){bar.style.width=s[0]+'%'; st.textContent=s[1];},200+i*400);
-    });
-    setTimeout(function(){
-      card.querySelector('.pre').textContent='Welcome';
-      card.querySelector('h1').textContent=first;           /* textContent = safe */
-      card.querySelector('.sub').textContent='Enjoy the site ✦';
-      body.innerHTML='';
-      setTimeout(dismiss,1100);
-    },2000);
+    try{sessionStorage.setItem(KEY,'1');sessionStorage.setItem(KEY+'_n',name||'');sessionStorage.setItem(KEY+'_e',email||'');}catch(e){}
+    showNoPage(name,email);
   }
   function handleCredential(r){
     try{
@@ -244,7 +299,7 @@ document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
     }catch(e){showManual('Sign-in failed. Please try again.');}
   }
   function failed(){
-    showManual('Google sign-in could not load. Please try again.');
+    showManual(inApp?'Google sign-in is not working inside this app. Please open this page in Chrome / Safari.':'Google sign-in could not load. Please try again.');
   }
   var inApp=false, ua=navigator.userAgent||'';
   var lbl=document.getElementById('kg-lbl'), fake=document.getElementById('kg-fake'), ready=false;
@@ -276,7 +331,19 @@ document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
   }
   /* Instagram / Facebook / TikTok etc. in-app browsers block Google sign-in */
   if(/Instagram|FBAN|FBAV|FB_IAB|Snapchat|musical_ly|BytedanceWebview|Line\/|LinkedInApp|Twitter|; wv\)/i.test(ua)){
-    inApp=true; openExternal(); showManual('Google sign-in does not work inside Instagram. Open this page in your browser (Chrome / Safari) to sign in.'); return;
+    inApp=true;
+    /* In-app browser: user ke bina click kiye seedha Chrome/Safari me kholne ki koshish (sirf 1 baar, loop se bachne ke liye) */
+    var tried=false; try{ tried=sessionStorage.getItem('kg_ext_tried')==='1'; }catch(e){}
+    if(!tried){
+      try{ sessionStorage.setItem('kg_ext_tried','1'); }catch(e){}
+      openExternal();
+    }
+    /* Agar auto-open na chale to 5 sec baad page par hi 'Open in browser' button dikhao */
+    setTimeout(function(){
+      if(document.getElementById('kg-real') && !ready){
+        showManual('Please open this page in your browser (Chrome / Safari) to sign in.');
+      }
+    },5000);
   }
   var tries=0, t=setInterval(function(){
     tries++;
